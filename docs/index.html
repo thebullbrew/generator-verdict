@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Generator Verdict — Whole-Home Generator vs Riding Out the Outage</title>
+<meta name="description" content="Price a standby generator honestly: outage losses, freeze and sump risk, fuel and maintenance, against doing nothing and against a portable unit.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--bg:#120D08;--surface:#1E150D;--surface2:#261B10;--text:#F3ECDD;--muted:#C9B895;--accent:#C08040;--accent2:#7A4A22;--line:#3A2A18;--good:#C08040;--bad:#D98A6A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 18px 60px}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-size:.72rem;text-align:center}
+h1{font-size:clamp(2rem,5vw,3.4rem);text-align:center;margin:.2em 0 .1em;line-height:1.05}
+.sub{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 8px;font-style:italic}
+.rule{height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(192,128,64,.05) 28px)}
+.card h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+label{display:block;font-size:.86rem;color:var(--muted);margin:10px 0 3px}
+input,select{width:100%;background:#120D08;border:1px solid var(--accent2);color:var(--text);padding:9px 10px;border-radius:4px;font-family:inherit;font-size:1rem}
+input:focus{outline:2px solid var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{background:var(--surface2);border:1px solid var(--accent2);border-radius:6px;padding:22px;text-align:center;margin:16px 0}
+.seal{display:inline-block;border:3px double var(--accent);color:var(--accent);border-radius:50%;width:158px;height:158px;line-height:1.15;padding-top:44px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;font-size:1.02rem;transform:rotate(-4deg)}
+.heroNum{font-size:clamp(1.9rem,5vw,3rem);color:var(--accent);font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--accent);letter-spacing:.06em}
+.bar{display:flex;height:22px;border:1px solid var(--line);overflow:hidden;border-radius:4px;margin:8px 0}.bar div{height:100%}
+button{background:var(--accent);color:#120D08;border:none;padding:11px 16px;border-radius:4px;font-family:inherit;font-weight:bold;cursor:pointer;letter-spacing:.04em}
+button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.small{font-size:.85rem;color:var(--muted)} .note{font-style:italic;color:var(--muted)}
+ul{margin:6px 0;padding-left:20px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">The Bull Brew · Daily Tools</div>
+<h1>The Generator Verdict</h1>
+<p class="sub">A standby generator is not an appliance. It is insurance that hums. Price the outages you actually get — food, hotels, lost work, frozen pipes, a dead sump pump — against the machine, its fuel, and its upkeep. Then decide with numbers, not with the memory of one bad night.</p>
+<div class="rule"></div>
+
+<div class="card"><h2>Start from a house like yours</h2>
+<div class="presets">
+<button class="alt" onclick="preset(0)">Suburban Grid</button>
+<button class="alt" onclick="preset(1)">Well &amp; Sump Country</button>
+<button class="alt" onclick="preset(2)">Storm Coast</button>
+<button class="alt" onclick="preset(3)">Rarely Goes Dark</button>
+</div><p class="small">Presets only set the inputs below. Change anything — the verdict reruns live.</p></div>
+
+<div class="grid" style="margin-top:16px">
+<div class="card"><h2>The Machine</h2>
+<label>Whole-home standby unit, installed ($)</label><input id="cost" type="number" value="12500">
+<label>Years you will hold this house</label><input id="hold" type="number" value="10">
+<label>Maintenance per year ($)</label><input id="maint" type="number" value="350">
+<label>Fuel cost per outage hour ($)</label><input id="fuel" type="number" step="0.1" value="3.5">
+<label>Share of the install you recover at sale (%)</label><input id="recovery" type="number" value="40">
+<label>Money's opportunity / discount rate (%)</label><input id="disc" type="number" step="0.1" value="5">
+<label>Portable generator, bought &amp; wired ($)</label><input id="pcost" type="number" value="1400">
+</div>
+<div class="card"><h2>The Outages</h2>
+<label>Outage hours per year</label><input id="hours" type="number" value="48">
+<label>Separate outage events per year</label><input id="events" type="number" value="3">
+<label>Food spoiled per event ($)</label><input id="food" type="number" value="250">
+<label>Hotel nights per event</label><input id="hotelNights" type="number" step="0.5" value="1">
+<label>Hotel rate per night ($)</label><input id="hotelRate" type="number" value="145">
+<label>Lost work / wrecked plans per event ($)</label><input id="lost" type="number" value="180">
+<label>Chance per year of a freeze / sump / water loss with no power (%)</label><input id="dmgProb" type="number" step="0.5" value="4">
+<label>Cost of that one loss ($)</label><input id="dmgCost" type="number" value="9000">
+<label>Value of lights, heat, fridge &amp; sanity, per outage hour ($)</label><input id="comfort" type="number" step="0.5" value="6">
+</div></div>
+
+<div class="hero"><div class="seal" id="seal">—</div>
+<div class="heroNum" id="heroNum">—</div>
+<p id="heroText" style="max-width:760px;margin:8px auto"></p>
+<p class="note" id="beText"></p></div>
+
+<div class="grid">
+<div class="card"><h2>Three Roads, Priced in Today's Dollars</h2><div id="roads"></div>
+<p class="small">Net present cost over your hold: purchase + fuel + maintenance + the outage losses each road still leaves you holding, minus what the standby unit returns at sale. A portable covers about 55% of a loss (some circuits, manual start, no A/C or well pump for most homes); a standby covers about 92%.</p></div>
+<div class="card"><h2>What One Dark Year Costs You Now</h2><div id="anatomy"></div><div class="bar" id="bar"></div><div id="ledger"></div></div>
+</div>
+
+<div class="card" style="margin-top:16px"><h2>If the Grid Gets Worse (or Better)</h2><div id="sens"></div>
+<p class="small">Same house, same machine — only the outage hours change. Storms, an aging grid, or a utility that finally buries the lines can move you a full row.</p></div>
+
+<div class="card" style="margin-top:16px"><h2>The Method</h2>
+<ul>
+<li><b>Expected loss, not worst case.</b> A $9,000 burst-pipe loss at 4% a year costs $360 a year — real money, not a scare story and not zero.</li>
+<li><b>Comfort is priced, openly.</b> Heat, light, a working fridge and a charged phone have a value. Set it to $0 and the tool judges on hard dollars alone.</li>
+<li><b>The portable is the honest middle road.</b> Most generator math pretends the choice is $12,500 or darkness. It is not.</li>
+<li><b>Recovery at sale counts, capped by you.</b> Appraisers rarely credit a generator dollar-for-dollar; 30–50% is the usual neighbourhood.</li>
+</ul>
+<div class="presets"><button onclick="saveCase()">Save this case</button><button class="alt" onclick="copySummary()">Copy summary</button></div>
+<div id="saved" class="small"></div>
+</div>
+<p class="small" style="text-align:center;margin-top:18px">Estimates only — get real install quotes, and check permits, setbacks and fuel rules locally. Nothing here is financial advice.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['cost','hold','maint','fuel','recovery','disc','pcost','hours','events','food','hotelNights','hotelRate','lost','dmgProb','dmgCost','comfort'];
+const P=[
+{cost:12500,hold:10,maint:350,fuel:3.5,recovery:40,disc:5,pcost:1400,hours:48,events:3,food:250,hotelNights:1,hotelRate:145,lost:180,dmgProb:4,dmgCost:9000,comfort:6},
+{cost:14500,hold:12,maint:375,fuel:3.5,recovery:40,disc:5,pcost:1600,hours:72,events:4,food:300,hotelNights:1,hotelRate:140,lost:200,dmgProb:9,dmgCost:16000,comfort:7},
+{cost:15500,hold:10,maint:400,fuel:4,recovery:45,disc:5,pcost:1800,hours:110,events:4,food:350,hotelNights:2,hotelRate:165,lost:250,dmgProb:7,dmgCost:14000,comfort:8},
+{cost:11500,hold:8,maint:325,fuel:3.5,recovery:35,disc:5,pcost:1200,hours:10,events:1,food:150,hotelNights:0,hotelRate:140,lost:80,dmgProb:1.5,dmgCost:7000,comfort:5}];
+function preset(i){const p=P[i];ids.forEach(k=>$(k).value=p[k]);run()}
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const v=()=>{const o={};ids.forEach(k=>o[k]=parseFloat($(k).value)||0);return o};
+function annualLoss(o,hours){return o.events*(o.food+o.hotelNights*o.hotelRate+o.lost)+(o.dmgProb/100)*o.dmgCost+hours*o.comfort}
+function npv(o,mode,hours){
+ const loss=annualLoss(o,hours);const r=o.disc/100;let total=0,annual=0;
+ if(mode==='whole'){total+=o.cost;annual=o.maint+o.fuel*hours+loss*0.08}
+ else if(mode==='port'){total+=o.pcost;if(o.hold>8)total+=o.pcost*0.6/Math.pow(1+r,8);annual=90+5.5*hours+loss*0.45}
+ else{annual=loss}
+ for(let t=1;t<=o.hold;t++)total+=annual/Math.pow(1+r,t);
+ if(mode==='whole')total-=o.cost*(o.recovery/100)/Math.pow(1+r,o.hold);
+ return total}
+let last=null;
+function run(){const o=v();
+ const none=npv(o,'none',o.hours),whole=npv(o,'whole',o.hours),port=npv(o,'port',o.hours);
+ const loss=annualLoss(o,o.hours),dmg=(o.dmgProb/100)*o.dmgCost,perEvent=o.events*(o.food+o.hotelNights*o.hotelRate+o.lost),comfort=o.hours*o.comfort;
+ let seal,txt;const best=Math.min(none,whole,port);
+ const second=[none,whole,port].sort((a,b)=>a-b)[1];
+ const dmgHeavy=dmg>=800;
+ if(dmgHeavy&&whole<=none*1.10){seal='PROTECT THE HOUSE';txt='Your freeze / sump / water risk alone is expected to cost '+fmt(dmg)+' a year. Even where the soft math is close, one burst pipe or flooded basement pays for years of the machine. The standby unit is the verdict.'}
+ else if(second-best<best*0.07+400){seal='CLOSE CALL';txt='The roads land within a few hundred dollars of each other. Decide on the things money undercounts here: a well pump, medical equipment, a sump that never sleeps.'}
+ else if(whole===best){seal='INSTALL IT';txt='Over '+o.hold+' years the standby unit is the cheapest road in today\u2019s dollars — the outages you actually get cost more than the machine, its fuel and its upkeep.'}
+ else if(port===best&&whole<none){seal='GO PORTABLE';txt='The standby unit beats doing nothing, but a portable and a transfer switch capture most of the protection for a fraction of the money. Bank the difference.'}
+ else{seal='RIDE IT OUT';txt='Your grid simply does not go dark enough to pay for the machine. Keep a cooler, a battery bank and the hotel money — and revisit if the outage hours double.'}
+ const gapNone=none-whole;
+ $('seal').textContent=seal;$('heroNum').textContent=(gapNone>=0?fmt(gapNone)+' saved by the standby unit':fmt(-gapNone)+' extra for the standby unit');
+ $('heroText').textContent=txt;
+ const npvH=(mode,h)=>{const oo=Object.assign({},o,{events:o.hours>0?o.events*h/o.hours:0});return npv(oo,mode,h)};
+ let lo=0,hi=600,be=null;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(npvH('whole',m)<=npvH('none',m)){be=m;hi=m}else lo=m}
+ $('beText').textContent=be===null||be>=599?'Break-even: no realistic outage level pays for the unit on these numbers.':('Break-even: the standby unit pays for itself at about '+Math.round(be)+' outage hours a year. You are at '+o.hours+'.');
+ $('roads').innerHTML='<table><tr><th>Road</th><th>NPV cost</th><th>vs best</th></tr>'+
+ [['Ride it out',none],['Portable + transfer switch',port],['Whole-home standby',whole]].map(x=>'<tr><td>'+x[0]+'</td><td>'+fmt(x[1])+'</td><td>'+(x[1]===best?'— best':'+'+fmt(x[1]-best))+'</td></tr>').join('')+'</table>';
+ $('anatomy').innerHTML='<table><tr><td>Food, hotels & lost work</td><td>'+fmt(perEvent)+'/yr</td></tr><tr><td>Expected freeze / sump / water loss</td><td>'+fmt(dmg)+'/yr</td></tr><tr><td>Comfort value of the dark hours</td><td>'+fmt(comfort)+'/yr</td></tr><tr><td><b>Total dark-year cost</b></td><td><b>'+fmt(loss)+'/yr</b></td></tr></table>';
+ const tot=Math.max(loss,1);$('bar').innerHTML='<div style="background:#C08040;width:'+(perEvent/tot*100)+'%"></div><div style="background:#7A4A22;width:'+(dmg/tot*100)+'%"></div><div style="background:#5C3F22;width:'+(comfort/tot*100)+'%"></div>';
+ $('ledger').innerHTML='<p class="small">Copper = food, hotels &amp; lost work · bronze = expected water/freeze loss · walnut = comfort.</p>';
+ const rows=[8,24,48,72,120,168].map(h=>{const n=npv(o,'none',h),w=npv(o,'whole',h);return '<tr'+(h===o.hours?' style="color:var(--accent);font-weight:bold"':'')+'><td>'+h+' hrs/yr</td><td>'+fmt(n)+'</td><td>'+fmt(w)+'</td><td>'+(n-w>=0?fmt(n-w)+' saved':fmt(w-n)+' extra')+'</td></tr>'}).join('');
+ $('sens').innerHTML='<table><tr><th>Outages</th><th>Ride it out</th><th>Standby</th><th>Standby edge</th></tr>'+rows+'</table>';
+ last={o,seal,none,whole,port,gapNone,be};renderSaved()}
+function saveCase(){if(!last)return;const a=JSON.parse(localStorage.getItem('genVerdict')||'[]');a.push({d:new Date().toLocaleDateString(),seal:last.seal,cost:last.o.cost,hours:last.o.hours,gap:Math.round(last.gapNone)});localStorage.setItem('genVerdict',JSON.stringify(a));renderSaved()}
+function renderSaved(){const a=JSON.parse(localStorage.getItem('genVerdict')||'[]');$('saved').innerHTML=a.length?('Saved: '+a.map(x=>x.d+' — '+x.seal+' ('+fmt(x.cost)+' unit, '+x.hours+' hrs/yr, '+fmt(x.gap)+' standby edge)').join(' · ')):''}
+function copySummary(){if(!last)return;const t='The Generator Verdict: '+last.seal+'. Standby NPV '+fmt(last.whole)+' vs ride-it-out '+fmt(last.none)+' vs portable '+fmt(last.port)+' over '+last.o.hold+' years at '+last.o.hours+' outage hrs/yr. Break-even ~'+(last.be?Math.round(last.be):'—')+' hrs/yr.';navigator.clipboard&&navigator.clipboard.writeText(t)}
+ids.forEach(k=>$(k).addEventListener('input',run));run();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
